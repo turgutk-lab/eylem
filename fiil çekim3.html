@@ -1,0 +1,1287 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MÖKKEM Dilbilgisi</title>
+  <style>
+    :root{
+      --bg:#0b0f14; --card:#111826; --muted:#93a4b7; --text:#e6eef8;
+      --line:#223044; --accent:#7dd3fc; --accent2:#a7f3d0; --soft:#0e1522;
+      --aff:#fbbf24; --aff2:#60a5fa; --aff3:#34d399;
+      --aff4:#a16207; /* bė- (kahverengi) */
+      --hover: rgba(125,211,252,.08);
+    }
+    *{ box-sizing:border-box; }
+    body{ margin:0; font-family: Calibri, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:var(--bg); color:var(--text); }
+    .wrap{ max-width:1600px; margin:0 auto; padding:18px; }
+    h1{ font-size:20px; margin:0 0 14px; letter-spacing:.2px; }
+
+    .row{ display:flex; gap:12px; flex-wrap:wrap; align-items:stretch; }
+    .card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
+    .card h2{ font-size:14px; margin:0 0 10px; color:var(--accent); font-weight:650; }
+
+    label{ font-size:12px; color:var(--muted); display:block; margin-bottom:6px; }
+    input[type="text"], select{
+      width:100%; background:var(--soft); color:var(--text);
+      border:1px solid var(--line); border-radius:10px; padding:10px 10px; outline:none;
+    }
+    input[type="text"]:focus, select:focus{ border-color:var(--accent); }
+
+    .muted{ color:var(--muted); font-size:12px; line-height:1.35; }
+    .meaning{ color:var(--accent2); font-weight:750; }
+
+    .pair{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 10px;
+      align-items:baseline;
+      white-space:nowrap;
+    }
+    .ar{
+      direction:rtl;
+      unicode-bidi:isolate-override;
+      text-align:right;
+      font-size:18px;
+    }
+    .lat{
+      direction:ltr;
+      unicode-bidi:isolate-override;
+      text-align:left;
+      font-size:15px;
+      opacity:.98;
+    }
+
+    .tableWrap{ overflow:auto; border-radius:12px; border:1px solid var(--line); }
+    table{ width:100%; border-collapse:separate; border-spacing:0; min-width:1180px; }
+    th,td{ padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:middle; }
+    th{
+      text-align:center; font-size:12px; color:var(--muted);
+      background:var(--soft); position:sticky; top:0; z-index:2;
+      backdrop-filter: blur(4px);
+    }
+    tr:last-child td{ border-bottom:none; }
+    .sepL{ border-left:2px solid var(--line); }
+    tbody tr:hover td{ background: rgba(125,211,252,.04); }
+
+    .vlabel{
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      transform: rotate(180deg);
+      letter-spacing: 1px;
+      text-align:center;
+      color: var(--accent);
+      font-weight: 780;
+      background: rgba(14, 21, 34, 0.65);
+      border-right:1px solid var(--line);
+      min-width: 34px;
+    }
+
+    tr.cont td{ background: rgba(14, 21, 34, 0.42); }
+    tr.dur td{ background: rgba(14, 21, 34, 0.30); }
+    .small2 .ar{ font-size:16px; }
+    .small2 .lat{ font-size:13px; }
+
+    .aff{ color:var(--aff); font-weight:750; }    /* mi */
+    .aff2{ color:var(--aff2); font-weight:750; }  /* şahıs (mavi) */
+    .aff3{ color:var(--aff3); font-weight:750; }  /* yardımcı */
+    .aff4{ color:var(--aff4); font-weight:800; }  /* bė- */
+
+    .stack{ display:flex; flex-direction:column; gap:10px; }
+    .stackRow{ display:flex; flex-direction:column; gap:8px; }
+    .stackRow > div{ width:100%; }
+
+    .miniTable{ margin-top:10px; padding-top:0; }
+    .miniTable table{
+      min-width:0; width:100%;
+      border:1px solid rgba(34,48,68,.55);
+      border-radius:12px;
+      background: rgba(14,21,34,.35);
+      overflow:hidden;
+    }
+    .miniTable td{ border-bottom:none; padding:6px 10px; }
+    .miniK{ width:140px; color:var(--muted); font-size:12px; white-space:nowrap; }
+
+    .vpWrap{ border-radius:12px; border:1px solid var(--line); overflow:visible; }
+    .vpTable{ width:100%; border-collapse:separate; border-spacing:0; min-width:0; }
+    .vpTable th, .vpTable td{ padding:10px 12px; border-bottom:1px solid var(--line); }
+    .vpTable th{ background:var(--soft); position:sticky; top:0; z-index:2; }
+    .vpTypeCell{ width:170px; background: rgba(14,21,34,.55); color:var(--muted); text-align:left; white-space:nowrap; }
+    .vpTypeCell .lat{ font-size:12px; color:var(--muted); }
+
+    .vpBtn{ cursor:pointer; transition: background .15s ease, outline .15s ease; outline: 0; }
+    .vpBtn:hover{ background: var(--hover); }
+    .vpBtn.active{ outline:2px solid rgba(125,211,252,.55); outline-offset:-2px; }
+
+    .vpCellBox{ display:flex; flex-direction:column; gap:6px; align-items:flex-start; }
+    .vpMeta{ display:flex; gap:10px; flex-wrap:wrap; color:var(--muted); font-size:12px; margin-top:2px; }
+    .vpMeta b{ color:var(--text); font-weight:650; }
+
+    /* TTS highlight */
+    .ttsSpeaking{
+      outline: 2px solid rgba(167,243,208,.7);
+      outline-offset: -2px;
+      background: rgba(167,243,208,.06) !important;
+    }
+
+    @media (max-width: 980px){
+      .wrap{ padding:12px; }
+      table{ min-width:980px; }
+    }
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+  <h1>MÖKKEM Dilbilgisi</h1>
+
+  <div class="row">
+    <div class="card" style="flex:0 0 520px; max-width:520px; min-width:320px;">
+      <h2>Fiil Seçiniz</h2>
+
+      <div class="stack">
+        <div class="stackRow">
+          <div>
+            <label>Ara</label>
+            <input id="q" type="text" placeholder="آمدن / āmeden / gelmek" />
+          </div>
+          <div>
+            <label>Seç</label>
+            <select id="verbSelect"></select>
+          </div>
+        </div>
+
+        <div class="miniTable" id="compactInfo"></div>
+      </div>
+    </div>
+
+    <div class="card" style="flex:1 1 620px; min-width:320px;">
+      <h2>Etken / Edilgen / Ettirgen + Olumlu / Olumsuz</h2>
+      <div class="muted" style="margin:-2px 0 10px;">
+        Bir hücreye tıklayın: seçilen fiil (çatısı + olumlu/olumsuz) çekime uygulanır.
+      </div>
+      <div class="vpWrap" id="vpTable"></div>
+    </div>
+  </div>
+
+  <!-- TTS CARD -->
+  <div class="row" style="margin-top:12px;">
+    <div class="card" style="flex:1 1 1500px;">
+      <h2>🔊 Ekran Okuma</h2>
+      <div class="muted" style="margin:-2px 0 10px;">
+        Seçili metni veya tıkladığınız hücreyi seslendirir. (Chrome/Edge)
+      </div>
+
+      <div class="row" style="gap:10px; align-items:center;">
+        <button id="ttsReadSel" class="card" style="padding:10px 12px; border-radius:12px; cursor:pointer;">
+          Seçili Metni Oku
+        </button>
+        <button id="ttsPause" class="card" style="padding:10px 12px; border-radius:12px; cursor:pointer;">
+          Duraklat
+        </button>
+        <button id="ttsResume" class="card" style="padding:10px 12px; border-radius:12px; cursor:pointer;">
+          Devam
+        </button>
+        <button id="ttsStop" class="card" style="padding:10px 12px; border-radius:12px; cursor:pointer;">
+          Durdur
+        </button>
+
+        <div class="muted" style="margin-left:auto;">
+          Ses: <span id="ttsVoiceLabel">otomatik</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:12px;">
+    <div class="card" style="flex:1 1 1500px;">
+      <h2>Çekim Tablosu — اخباری (Bilgi Kipi)</h2>
+      <div id="conjTable" class="tableWrap"></div>
+
+      <h2 style="margin-top:14px;">Çekim Tablosu — التزامی (Dilek Kipi)</h2>
+      <div id="subjTable" class="tableWrap"></div>
+
+      <h2 style="margin-top:14px;">Çekim Tablosu — Yeterlik Kipi (توانستن + dilek kipi şimdiki)</h2>
+      <div id="abilityTable" class="tableWrap"></div>
+
+      <h2 style="margin-top:14px;">Çekim Tablosu — Gereklik Kipi (بایستن + dilek kipi şimdiki)</h2>
+      <div id="necessityTable" class="tableWrap"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================
+   DATA
+========================= */
+const VERBS_TSV = `
+آراستن	ārāsten	آراست	ārāst	آرا	ārā	süslemek	Yalın		Nesneli
+آسیب دیدن	āsīb dīden	آسیب دید	āsīb dīd	آسیب بین	āsīb bīn	zarar görmek	Adlı	آسیب	Nesnesiz
+ادامه دادن	ėdāme daden	ادامه داد	ėdāme dad	ادامه ده	ėdāme deh	devam etmek	Adlı	ادامه	Nesneli
+برگشتن	ber-geşten	برگشت	ber-geşt	برگرد	ber-gerd	dönmek	Ekli	بر	Nesnesiz
+خوردن	ḫorden	خورد	ḫord	خور	ḫor	yemek	Yalın		Nesneli
+رفتن	raftan	رفت	raft	رو	rav	gitmek	Yalın		Nesnesiz
+`.trim();
+
+const PERSONS = [
+  { ar:"من",    lat:"men",    sufAr:"م",  sufLat:"em",  presAr:"م",  presLat:"em"  },
+  { ar:"تو",    lat:"to",     sufAr:"ی",  sufLat:"ī",  presAr:"ی",  presLat:"ī"  },
+  { ar:"او",    lat:"ū",     sufAr:"",   sufLat:"",   presAr:"د",  presLat:"ed"  },
+  { ar:"ما",    lat:"mā",    sufAr:"یم", sufLat:"īm", presAr:"یم", presLat:"īm" },
+  { ar:"شما",   lat:"şomā",  sufAr:"ید", sufLat:"īd", presAr:"ید", presLat:"īd" },
+  { ar:"ایشان", lat:"īşān", sufAr:"ند", sufLat:"end", presAr:"ند", presLat:"end" },
+];
+
+const NEAR = [
+  { ar:"ام",  lat:"em"  },
+  { ar:"ای",  lat:"ī"  },
+  { ar:"است", lat:"est" },
+  { ar:"ایم", lat:"īm" },
+  { ar:"اید", lat:"īd" },
+  { ar:"اند", lat:"end" },
+];
+
+const ZWNJ = "\u200c";
+const MI_AR = "می" + ZWNJ;
+const MI_LAT = "mī-";
+const FUT_AR="خواه", FUT_LAT="ḫāh";
+const BUUD_AR="بود", BUUD_LAT="būd";
+const AR_HA="ه", LAT_HA="e";
+const BE_AR="ب";
+const BE_LAT="bė-";
+
+const AUX_CAN = { infAr:"توانستن", infLat:"tevānėsten", pastAr:"توانست", pastLat:"tevānest", presAr:"توان", presLat:"tevān", tr:"yeterlik", type:"Yalın", adEkAr:"", obj:"", _neg:false };
+const AUX_MUST= { infAr:"بایستن",  infLat:"bāyesten",    pastAr:"بایست",  pastLat:"bāyest",    presAr:"بای",  presLat:"bāy",   tr:"gereklik", type:"Yalın", adEkAr:"", obj:"", _neg:false };
+
+const TITLE_FA = { remote:"ماضی بعید", past:"ماضی مطلق", near:"ماضی قریب", pres:"مضارع", fut:"مستقبل" };
+const TITLE_TR = { remote:"UZAK GEÇMİŞ", past:"GENEL GEÇMİŞ", near:"YAKIN GEÇMİŞ", pres:"ŞİMDİKİ", fut:"GELECEK" };
+
+/* =========================
+   UTIL
+========================= */
+function escapeHtml(s){
+  return (s??"").toString()
+    .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+}
+function norm(s){ return (s||"").toLowerCase().replace(/\s+/g," ").trim(); }
+function pairHTML(arHtml, latHtml){
+  return `<span class="pair"><span class="ar">${arHtml}</span><span class="lat">${latHtml}</span></span>`;
+}
+function tok(t, cls){ return `<span class="${cls}">${escapeHtml(t)}</span>`; }
+function plain(t){ return escapeHtml(t); }
+function buildWithParts(parts){
+  return parts.map(p => p.cls ? tok(p.t,p.cls) : plain(p.t)).join("");
+}
+
+/* Latin (y) rule */
+const VOW_RE = /[aāeēiīoōuū]/i;
+function stripCombiningMacron(s){ return (s||"").replace(/\u0304/g,""); }
+function lastAlphaLat(s){
+  s = stripCombiningMacron((s||"").normalize("NFKD"));
+  s = s.replace(/\(y\)/g,"").replace(/[\s\-]+$/g,"");
+  for(let i=s.length-1;i>=0;i--){
+    const ch = s[i];
+    if(/[a-z]/i.test(ch) || VOW_RE.test(ch)) return ch;
+  }
+  return "";
+}
+function firstAlphaLat(s){
+  s = stripCombiningMacron((s||"").normalize("NFKD"));
+  s = s.replace(/^[\s\-]+/g,"");
+  for(let i=0;i<s.length;i++){
+    const ch = s[i];
+    if(/[a-z]/i.test(ch) || VOW_RE.test(ch)) return ch;
+  }
+  return "";
+}
+function shouldInsertYLat(left, right){
+  const a = lastAlphaLat(left);
+  const b = firstAlphaLat(right);
+  return !!(a && b && VOW_RE.test(a) && VOW_RE.test(b));
+}
+function appendSuffixLatParts(parts, suf, allowY=true){
+  if(!suf) return parts.slice();
+  const out = parts.slice();
+  const last = out.length ? out[out.length-1].t : "";
+  if(allowY && shouldInsertYLat(last, suf)) out.push({t:"(y)", cls:null});
+  out.push({t:suf, cls:"aff2"});
+  return out;
+}
+function appendSuffixLatFromStem(stem, suf, allowY=true){
+  const parts = [{t:stem,cls:null}];
+  return appendSuffixLatParts(parts, suf, allowY);
+}
+
+/* Arabic YA insertion: if stem ends with ا/آ and suffix exists -> insert ی */
+function endsWithAlifLike(s){ return /[اآ]$/.test((s||"").toString().trim()); }
+function appendSuffixArParts(parts, sufAr, allowYA=true){
+  if(!sufAr) return parts.slice();
+  const out = parts.slice();
+  const last = out.length ? out[out.length-1].t : "";
+  if(allowYA && endsWithAlifLike(last)) out.push({t:"ی", cls:null});
+  out.push({t:sufAr, cls:"aff2"});
+  return out;
+}
+function appendSuffixArFromStem(stemAr, sufAr, allowYA=true){
+  const parts = [{t:stemAr, cls:null}];
+  return appendSuffixArParts(parts, sufAr, allowYA);
+}
+
+/* split helpers for coloring dashtan suffixes */
+function splitEndSmart(str, suf){
+  str = (str ?? "").toString();
+  suf = (suf ?? "").toString();
+  if(!suf) return { stem:str, suf:"" };
+  const a = str.normalize("NFC");
+  const b = suf.normalize("NFC");
+  if(a.endsWith(b)) return { stem: a.slice(0, -b.length), suf: a.slice(-b.length) };
+  const a2 = stripCombiningMacron(a);
+  const b2 = stripCombiningMacron(b);
+  if(b2 && a2.endsWith(b2)){
+    return { stem: a2.slice(0,-b2.length), suf: a2.slice(-b2.length) };
+  }
+  return { stem:a, suf:"" };
+}
+
+function parseVerbs(tsv){
+  return tsv.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(line=>{
+    const c=line.split("\t");
+    if(c.length<10) return null;
+    const [infAr, infLat, pastAr, pastLat, presAr, presLat, tr, type, adEkAr, obj]=c;
+    return { infAr,infLat,pastAr,pastLat,presAr,presLat,tr,
+      type:(type||"Yalın").trim(), adEkAr:(adEkAr||"").trim(), obj:(obj||"").trim(), _neg:false };
+  }).filter(Boolean);
+}
+const verbs = parseVerbs(VERBS_TSV);
+
+/* =========================
+   DOM
+========================= */
+const sel=document.getElementById("verbSelect");
+const qEl=document.getElementById("q");
+const compactInfo=document.getElementById("compactInfo");
+const conjDiv=document.getElementById("conjTable");
+const subjDiv=document.getElementById("subjTable");
+const abilityDiv=document.getElementById("abilityTable");
+const necessityDiv=document.getElementById("necessityTable");
+const vpDiv=document.getElementById("vpTable");
+
+let currentMode = { voice:"etken", polarity:"pos" };
+
+/* =========================
+   BASE PARTS
+========================= */
+function splitLat(v, which){
+  const s = which==="inf"?v.infLat : which==="past"?v.pastLat : v.presLat;
+  if(v.type==="Adlı"){
+    const parts = s.split(/\s+/);
+    return { left: parts.slice(0,-1).join(" "), right: parts.slice(-1)[0] || "" };
+  }
+  if(v.type==="Ekli"){
+    const parts = s.split("-");
+    return { left: parts.slice(0,-1).join("-"), right: parts.slice(-1)[0] || "" };
+  }
+  return { left:"", right:s };
+}
+function joinEkAr(prefixAr, restAr){ return prefixAr ? (prefixAr + ZWNJ + restAr) : restAr; }
+function joinEkLat(prefixLat, restLat){
+  if(!prefixLat) return restLat;
+  const mid = shouldInsertYLat(prefixLat, restLat) ? "(y)" : "";
+  return prefixLat + "-" + mid + restLat;
+}
+function startsWithVowelLat(s){ return /^[aāeēiīoōuū]/i.test((s||"").replace(/^[-\s]+/,"")); }
+
+function buildBaseParts(v){
+  if(v.type==="Adlı"){
+    const infParts = v.infAr.split(/\s+/);
+    const pastParts = v.pastAr.split(/\s+/);
+    const presParts = v.presAr.split(/\s+/);
+    const nounAr = (v.adEkAr || infParts.slice(0,-1).join(" "));
+    const infVerbAr = infParts.slice(-1)[0] || "";
+    const pastVerbAr = pastParts.slice(-1)[0] || "";
+    const presVerbAr = presParts.slice(-1)[0] || "";
+    const infLat = splitLat(v,"inf");  const pastLat = splitLat(v,"past"); const presLat = splitLat(v,"pres");
+    return { kind:"Adlı", leftAr:nounAr, leftLat:infLat.left,
+      infVerbAr,pastVerbAr,presVerbAr, infVerbLat:infLat.right, pastVerbLat:pastLat.right, presVerbLat:presLat.right };
+  }
+  if(v.type==="Ekli"){
+    const prefixAr = v.adEkAr || "";
+    const stripPrefix = (s)=>{
+      s=(s||"");
+      if(prefixAr && s.startsWith(prefixAr)) return s.slice(prefixAr.length);
+      return s;
+    };
+    const infVerbAr = stripPrefix(v.infAr);
+    const pastVerbAr = stripPrefix(v.pastAr);
+    const presVerbAr = stripPrefix(v.presAr);
+    const infLat = splitLat(v,"inf");  const pastLat = splitLat(v,"past"); const presLat = splitLat(v,"pres");
+    return { kind:"Ekli", leftAr:prefixAr, leftLat:infLat.left,
+      infVerbAr,pastVerbAr,presVerbAr, infVerbLat:infLat.right, pastVerbLat:pastLat.right, presVerbLat:presLat.right };
+  }
+  return { kind:"Yalın", leftAr:"", leftLat:"",
+    infVerbAr:v.infAr,pastVerbAr:v.pastAr,presVerbAr:v.presAr,
+    infVerbLat:v.infLat,pastVerbLat:v.pastLat,presVerbLat:v.presLat };
+}
+function baseFull(base, verbAr, verbLat){
+  const ar = base.kind==="Ekli" ? joinEkAr(base.leftAr, verbAr)
+           : base.kind==="Adlı" ? (base.leftAr? base.leftAr+" "+verbAr: verbAr)
+           : verbAr;
+  const lat = base.kind==="Ekli" ? joinEkLat(base.leftLat, verbLat)
+            : base.kind==="Adlı" ? (base.leftLat? base.leftLat+" "+verbLat: verbLat)
+            : verbLat;
+  return {ar,lat};
+}
+
+/* =========================
+   DERIVATIONS (NEG / CAUS / PASS)
+========================= */
+function stripNegLat(s){
+  s=(s||"");
+  if(s.startsWith("ne-")) return s.slice(3);
+  if(s.startsWith("ney-")) return s.slice(4);
+  if(s.startsWith("ne(y)-")) return s.slice(6);
+  return s;
+}
+function stripNegAr(s){
+  s=(s||"");
+  if(s.startsWith("نی")) return s.slice(2);
+  if(s.startsWith("ن")) return s.slice(1);
+  return s;
+}
+function makeNegative(v){
+  const b = buildBaseParts(v);
+  function negVerbLat(verbPartLat){
+    const root=(verbPartLat||"");
+    return (startsWithVowelLat(root) ? "ney-" : "ne-") + root;
+  }
+  function negVerbAr(verbPartAr){
+    const s=(verbPartAr||"").trim();
+    if(!s) return "ن";
+    if(s.startsWith("آ")) return "نی" + "ا" + s.slice(1);
+    if(s.startsWith("ا")) return "نی" + s.slice(1);
+    return "ن" + s;
+  }
+
+  const infVerbArN  = negVerbAr(b.infVerbAr);
+  const pastVerbArN = negVerbAr(b.pastVerbAr);
+  const presVerbArN = negVerbAr(b.presVerbAr);
+
+  const infVerbLatN  = negVerbLat(b.infVerbLat);
+  const pastVerbLatN = negVerbLat(b.pastVerbLat);
+  const presVerbLatN = negVerbLat(b.presVerbLat);
+
+  let infAr,pastAr,presAr,infLat,pastLat,presLat;
+
+  if(b.kind==="Ekli"){
+    infAr=joinEkAr(b.leftAr, infVerbArN); pastAr=joinEkAr(b.leftAr, pastVerbArN); presAr=joinEkAr(b.leftAr, presVerbArN);
+    infLat=joinEkLat(b.leftLat, infVerbLatN); pastLat=joinEkLat(b.leftLat, pastVerbLatN); presLat=joinEkLat(b.leftLat, presVerbLatN);
+  }else if(b.kind==="Adlı"){
+    infAr=(b.leftAr? b.leftAr+" "+infVerbArN: infVerbArN);
+    pastAr=(b.leftAr? b.leftAr+" "+pastVerbArN: pastVerbArN);
+    presAr=(b.leftAr? b.leftAr+" "+presVerbArN: presVerbArN);
+
+    infLat=(b.leftLat? b.leftLat+" "+infVerbLatN: infVerbLatN);
+    pastLat=(b.leftLat? b.leftLat+" "+pastVerbLatN: pastVerbLatN);
+    presLat=(b.leftLat? b.leftLat+" "+presVerbLatN: presVerbLatN);
+  }else{
+    infAr=infVerbArN; pastAr=pastVerbArN; presAr=presVerbArN;
+    infLat=infVerbLatN; pastLat=pastVerbLatN; presLat=presVerbLatN;
+  }
+
+  return { ...v, infAr,infLat,pastAr,pastLat,presAr,presLat, type:"Ekli",
+    adEkAr:(b.kind==="Ekli"?b.leftAr:(b.kind==="Adlı"?b.leftAr:"")), _neg:true };
+}
+
+function endsWithVowelCarrierAr(s){ return /[اآاووی]$/.test((s||"").trim()); }
+function makeCausative(v){
+  const b = buildBaseParts(v);
+  function causRootArFromPres(presVerbAr){ return endsWithVowelCarrierAr(presVerbAr) ? (presVerbAr+"ی"+"ان") : (presVerbAr+"ان"); }
+  function causRootLatFromPres(presVerbLat){
+    const root=(presVerbLat||"");
+    const endsV = /[aāeēiīoōuū]$/i.test(root.trim());
+    return endsV ? (root+"y"+"ān") : (root+"ān");
+  }
+  const causRootAr = causRootArFromPres(b.presVerbAr);
+  const causRootLat = causRootLatFromPres(b.presVerbLat);
+
+  const pastVerbAr = causRootAr+"د", infVerbAr  = causRootAr+"دن", presVerbAr = causRootAr;
+  const pastVerbLat = causRootLat+"d", infVerbLat  = causRootLat+"den", presVerbLat = causRootLat;
+
+  let infAr,pastAr,presAr,infLat,pastLat,presLat,type,adEkAr;
+  if(b.kind==="Ekli"){
+    infAr=joinEkAr(b.leftAr, infVerbAr); pastAr=joinEkAr(b.leftAr, pastVerbAr); presAr=joinEkAr(b.leftAr, presVerbAr);
+    infLat=joinEkLat(b.leftLat, infVerbLat); pastLat=joinEkLat(b.leftLat, pastVerbLat); presLat=joinEkLat(b.leftLat, presVerbLat);
+    type="Ekli"; adEkAr=b.leftAr;
+  }else if(b.kind==="Adlı"){
+    infAr=(b.leftAr? b.leftAr+" "+infVerbAr: infVerbAr);
+    pastAr=(b.leftAr? b.leftAr+" "+pastVerbAr: pastVerbAr);
+    presAr=(b.leftAr? b.leftAr+" "+presVerbAr: presVerbAr);
+
+    infLat=(b.leftLat? b.leftLat+" "+infVerbLat: infVerbLat);
+    pastLat=(b.leftLat? b.leftLat+" "+pastVerbLat: pastVerbLat);
+    presLat=(b.leftLat? b.leftLat+" "+presVerbLat: presVerbLat);
+
+    type="Adlı"; adEkAr=b.leftAr;
+  }else{
+    infAr=infVerbAr; pastAr=pastVerbAr; presAr=presVerbAr;
+    infLat=infVerbLat; pastLat=pastLat=pastVerbLat; presLat=presVerbLat;
+    type="Yalın"; adEkAr="";
+  }
+  return { ...v, infAr,infLat,pastAr,pastLat,presAr,presLat, type, adEkAr, obj:"Nesneli", _neg:false };
+}
+
+/* PASSIVE: keep ad/ek part */
+function makePassive(v){
+  if((v.obj||"").trim()!=="Nesneli") return null;
+  const b=buildBaseParts(v);
+
+  const partAr = b.pastVerbAr + "ه";
+  const partLat = b.pastVerbLat + "e";
+
+  function buildCompound(verbAr, verbLat){
+    if(b.kind==="Ekli"){
+      return { ar: joinEkAr(b.leftAr, verbAr), lat: joinEkLat(b.leftLat, verbLat), type:"Ekli", adEkAr:b.leftAr };
+    }
+    if(b.kind==="Adlı"){
+      return { ar: (b.leftAr? (b.leftAr+" "+verbAr):verbAr), lat: (b.leftLat? (b.leftLat+" "+verbLat):verbLat), type:"Adlı", adEkAr:b.leftAr };
+    }
+    return { ar:verbAr, lat:verbLat, type:"Yalın", adEkAr:"" };
+  }
+
+  const infC = buildCompound(partAr+" شدن", partLat+" şoden");
+  const pastC= buildCompound(partAr+" شد",  partLat+" şod");
+  const presC= buildCompound(partAr+" شو",  partLat+" şev");
+
+  const passivePos = {
+    infAr: infC.ar, infLat: infC.lat,
+    pastAr: pastC.ar, pastLat: pastC.lat,
+    presAr: presC.ar, presLat: presC.lat,
+    tr:v.tr, type: infC.type, adEkAr: infC.adEkAr, obj:"Nesnesiz", _neg:false
+  };
+  const passiveNeg = makeNegative(passivePos); passiveNeg.obj="Nesnesiz";
+  return { passivePos, passiveNeg };
+}
+
+function deriveForVP(baseVerb){
+  const activePos = { ...baseVerb, _neg:false };
+  const activeNeg = makeNegative(baseVerb);
+  const causPos = makeCausative(baseVerb);
+  const causNeg = makeNegative(causPos);
+  const pass = makePassive(baseVerb);
+  return {
+    ettirgen:{pos:causPos, neg:causNeg},
+    etken:{pos:activePos, neg:activeNeg},
+    edilgen:{pos:pass?pass.passivePos:null, neg:pass?pass.passiveNeg:null}
+  };
+}
+
+/* =========================
+   UI
+========================= */
+function fillSelect(list){
+  sel.innerHTML="";
+  list.forEach((v)=>{
+    const opt=document.createElement("option");
+    opt.dataset.idx = String(verbs.indexOf(v));
+    opt.textContent = `${v.infAr} — ${v.infLat} — ${v.tr}`;
+    sel.appendChild(opt);
+  });
+}
+function getCurrentVerb(){
+  const opt = sel.options[sel.selectedIndex];
+  const idx = opt ? Number(opt.dataset.idx) : 0;
+  return verbs[idx] || verbs[0];
+}
+function renderCompactInfo(v){
+  const rows = [
+    ["Mastar",       pairHTML(plain(v.infAr),  plain(v.infLat))],
+    ["Şimdiki kök",  pairHTML(plain(v.presAr), plain(v.presLat))],
+    ["Geçmiş gövde", pairHTML(plain(v.pastAr), plain(v.pastLat))],
+    ["Tür",          `<span class="muted"><b>${escapeHtml(v.type||"")}</b></span>`],
+    ["Nesne",        `<span class="muted"><b>${escapeHtml(v.obj||"")}</b></span>`],
+    ["Anlam",        `<span class="meaning">${escapeHtml(v.tr||"")}</span>`],
+  ];
+  compactInfo.innerHTML = `
+    <table>
+      <tbody>
+        ${rows.map(([k,val])=>`
+          <tr><td class="miniK">${escapeHtml(k)}</td><td>${val}</td></tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+/* =========================
+   CONJ HELPERS
+========================= */
+function placeNegMiParts(base, verbRootAr, verbRootLat){
+  const negAr = "ن";
+  const negLat = "ne-";
+  if(base.kind==="Ekli"){
+    return {
+      ar:[{t:base.leftAr,cls:null},{t:ZWNJ,cls:null},{t:negAr,cls:null},{t:MI_AR,cls:"aff"},{t:verbRootAr,cls:null}],
+      lat:[{t:(base.leftLat?base.leftLat+"-":""),cls:null},{t:negLat,cls:null},{t:MI_LAT,cls:"aff"},{t:verbRootLat,cls:null}],
+    };
+  }
+  if(base.kind==="Adlı"){
+    return {
+      ar:[{t:(base.leftAr?base.leftAr+" ":""),cls:null},{t:negAr,cls:null},{t:MI_AR,cls:"aff"},{t:verbRootAr,cls:null}],
+      lat:[{t:(base.leftLat?base.leftLat+" ":""),cls:null},{t:negLat,cls:null},{t:MI_LAT,cls:"aff"},{t:verbRootLat,cls:null}],
+    };
+  }
+  return {
+    ar:[{t:negAr,cls:null},{t:MI_AR,cls:"aff"},{t:verbRootAr,cls:null}],
+    lat:[{t:negLat,cls:null},{t:MI_LAT,cls:"aff"},{t:verbRootLat,cls:null}],
+  };
+}
+function placeMiOnlyParts(base, verbPartAr, verbPartLat){
+  if(base.kind==="Ekli"){
+    return { ar:[{t:base.leftAr,cls:null},{t:ZWNJ,cls:null},{t:MI_AR,cls:"aff"},{t:verbPartAr,cls:null}],
+             lat:[{t:(base.leftLat?base.leftLat+"-":""),cls:null},{t:MI_LAT,cls:"aff"},{t:verbPartLat,cls:null}] };
+  }
+  if(base.kind==="Adlı"){
+    return { ar:[{t:(base.leftAr?base.leftAr+" ":""),cls:null},{t:MI_AR,cls:"aff"},{t:verbPartAr,cls:null}],
+             lat:[{t:(base.leftLat?base.leftLat+" ":""),cls:null},{t:MI_LAT,cls:"aff"},{t:verbPartLat,cls:null}] };
+  }
+  return { ar:[{t:MI_AR,cls:"aff"},{t:verbPartAr,cls:null}],
+           lat:[{t:MI_LAT,cls:"aff"},{t:verbPartLat,cls:null}] };
+}
+
+/* FUT: neg only once; suffix blue; (y) rule applies */
+function futureTokenParts(v, p){
+  const base = buildBaseParts(v);
+  const pastRootAr = v._neg ? stripNegAr(base.pastVerbAr) : base.pastVerbAr;
+  const pastRootLat = v._neg ? stripNegLat(base.pastVerbLat) : base.pastVerbLat;
+
+  const arFutParts = v._neg
+    ? [{t:"ن",cls:null},{t:FUT_AR,cls:"aff3"}]
+    : [{t:FUT_AR,cls:"aff3"}];
+  const arFutWithSuf = appendSuffixArParts(arFutParts, p.presAr, true);
+
+  const latFutParts = v._neg
+    ? [{t:"ne-",cls:null},{t:FUT_LAT,cls:"aff3"}]
+    : [{t:FUT_LAT,cls:"aff3"}];
+  const latFutWithSuf = appendSuffixLatParts(latFutParts, p.presLat, true);
+
+  const arPrefix = base.kind==="Ekli" ? [{t:base.leftAr,cls:null},{t:ZWNJ,cls:null}]
+                : base.kind==="Adlı" ? [{t:(base.leftAr?base.leftAr+" ":""),cls:null}]
+                : [];
+  const latPrefix = base.kind==="Ekli" ? [{t:(base.leftLat?base.leftLat+"-":""),cls:null}]
+                : base.kind==="Adlı" ? [{t:(base.leftLat?base.leftLat+" ":""),cls:null}]
+                : [];
+
+  const arHtml = buildWithParts(arPrefix.concat(arFutWithSuf, [{t:" ",cls:null},{t:pastRootAr,cls:null}]));
+  const latHtml= buildWithParts(latPrefix.concat(latFutWithSuf, [{t:" ",cls:null},{t:pastRootLat,cls:null}]));
+  return { arHtml, latHtml };
+}
+
+/* =========================
+   MAIN CONJ (ind/subj)
+========================= */
+function conjugateRow(v, p, idx, withMi, isSuren, mood="ind", omitPres=false){
+  const base = buildBaseParts(v);
+
+  const pastVerbAr = base.pastVerbAr, pastVerbLat = base.pastVerbLat;
+  const presVerbAr = base.presVerbAr, presVerbLat = base.presVerbLat;
+
+  const pastRootAr = v._neg ? stripNegAr(pastVerbAr) : pastVerbAr;
+  const pastRootLat = v._neg ? stripNegLat(pastVerbLat) : pastVerbLat;
+  const presRootAr = v._neg ? stripNegAr(presVerbAr) : presVerbAr;
+  const presRootLat = v._neg ? stripNegLat(presVerbLat) : presVerbLat;
+
+  function remoteHtml(){
+    if(withMi){
+      const pre = v._neg ? placeNegMiParts(base, pastRootAr, pastRootLat)
+                         : placeMiOnlyParts(base, pastVerbAr, pastVerbLat);
+      const arParts = appendSuffixArParts(
+        pre.ar.concat([{t:AR_HA,cls:"aff3"},{t:" ",cls:null},{t:BUUD_AR,cls:"aff3"}]),
+        p.sufAr,
+        true
+      );
+      const latParts = appendSuffixLatParts(
+        pre.lat.concat([{t:LAT_HA,cls:"aff3"},{t:" ",cls:null},{t:BUUD_LAT,cls:"aff3"}]),
+        p.sufLat,
+        true
+      );
+      return pairHTML(buildWithParts(arParts), buildWithParts(latParts));
+    }
+    const bf=baseFull(base,pastVerbAr,pastVerbLat);
+    const arStem = bf.ar + AR_HA + " " + BUUD_AR;
+    const latStem = bf.lat + LAT_HA + " " + BUUD_LAT;
+    const arParts = appendSuffixArFromStem(arStem, p.sufAr, true);
+    const latParts = appendSuffixLatFromStem(latStem, p.sufLat, true);
+    return pairHTML(buildWithParts(arParts), buildWithParts(latParts));
+  }
+
+  function pastHtml(){
+    if(withMi){
+      const pre = v._neg ? placeNegMiParts(base, pastRootAr, pastRootLat)
+                         : placeMiOnlyParts(base, pastVerbAr, pastVerbLat);
+      const arParts = appendSuffixArParts(pre.ar, p.sufAr, true);
+      const latParts = appendSuffixLatParts(pre.lat, p.sufLat, true);
+      return pairHTML(buildWithParts(arParts), buildWithParts(latParts));
+    }
+    const bf=baseFull(base,pastVerbAr,pastVerbLat);
+    const arParts = appendSuffixArFromStem(bf.ar, p.sufAr, true);
+    const latParts = appendSuffixLatFromStem(bf.lat, p.sufLat, true);
+    return pairHTML(buildWithParts(arParts), buildWithParts(latParts));
+  }
+
+  function nearHtml(){
+    // Latin: (y) yok; Arabic: YA var
+    if(withMi){
+      const pre = v._neg ? placeNegMiParts(base, pastRootAr, pastRootLat)
+                         : placeMiOnlyParts(base, pastVerbAr, pastVerbLat);
+      const arParts = appendSuffixArParts(
+        pre.ar.concat([{t:AR_HA,cls:"aff3"},{t:ZWNJ,cls:null}]),
+        NEAR[idx].ar,
+        true
+      );
+      const latHtml = buildWithParts(pre.lat.concat([{t:LAT_HA,cls:"aff3"},{t:"-",cls:null},{t:NEAR[idx].lat,cls:"aff2"}]));
+      return pairHTML(buildWithParts(arParts), latHtml);
+    }
+    const bf=baseFull(base,pastVerbAr,pastVerbLat);
+    const arStem = bf.ar + AR_HA + ZWNJ;
+    const arParts = appendSuffixArFromStem(arStem, NEAR[idx].ar, true);
+    const latHtml = buildWithParts([{t:bf.lat,cls:null},{t:LAT_HA,cls:"aff3"},{t:"-",cls:null},{t:NEAR[idx].lat,cls:"aff2"}]);
+    return pairHTML(buildWithParts(arParts), latHtml);
+  }
+
+  function presHtml(){
+    if(omitPres) return pairHTML("", "");
+
+    const useBE = (mood==="subj" && !v._neg && base.kind!=="Ekli"); // Ekli ve olumsuzda yok
+    const allowYLat = true;
+
+    const addBEAr = (root)=> [{t:BE_AR,cls:"aff4"},{t:root,cls:null}];
+    const addBELat= (root)=> [{t:BE_LAT,cls:"aff4"},{t:root,cls:null}];
+
+    if(withMi){
+      const pre = v._neg ? placeNegMiParts(base, presRootAr, presRootLat)
+                         : placeMiOnlyParts(base, presVerbAr, presVerbLat);
+
+      if(useBE){
+        const lastAr = pre.ar.at(-1).t;
+        const arBase = pre.ar.slice(0,-1).concat(addBEAr(lastAr));
+        const arParts = appendSuffixArParts(arBase, p.presAr, true);
+
+        const lastLat = pre.lat.at(-1).t;
+        const latBase = pre.lat.slice(0,-1).concat(addBELat(lastLat));
+        const latParts = appendSuffixLatParts(latBase, p.presLat, allowYLat);
+
+        return pairHTML(buildWithParts(arParts), buildWithParts(latParts));
+      }
+
+      const arParts = appendSuffixArParts(pre.ar, p.presAr, true);
+      const latParts = appendSuffixLatParts(pre.lat, p.presLat, allowYLat);
+      return pairHTML(buildWithParts(arParts), buildWithParts(latParts));
+    }
+
+    if(!useBE){
+      const bf=baseFull(base,presVerbAr,presVerbLat);
+      const arParts = appendSuffixArFromStem(bf.ar, p.presAr, true);
+      const latParts = appendSuffixLatFromStem(bf.lat, p.presLat, allowYLat);
+      return pairHTML(buildWithParts(arParts), buildWithParts(latParts));
+    }
+
+    // useBE (Adlı/Yalın)
+    if(base.kind==="Adlı"){
+      const arStem = (base.leftAr ? (base.leftAr+" "+BE_AR+presVerbAr) : (BE_AR+presVerbAr));
+      const latStem = (base.leftLat ? (base.leftLat+" "+BE_LAT+presVerbLat) : (BE_LAT+presVerbLat));
+      const arParts = appendSuffixArFromStem(arStem, p.presAr, true);
+      const latParts = appendSuffixLatFromStem(latStem, p.presLat, allowYLat);
+      return pairHTML(buildWithParts(arParts), buildWithParts(latParts));
+    }
+
+    const arStem = BE_AR+presVerbAr;
+    const latStem = BE_LAT+presVerbLat;
+    const arParts = appendSuffixArFromStem(arStem, p.presAr, true);
+    const latParts = appendSuffixLatFromStem(latStem, p.presLat, allowYLat);
+    return pairHTML(buildWithParts(arParts), buildWithParts(latParts));
+  }
+
+  function futHtml(){
+    if(withMi || isSuren) return pairHTML("", "");
+    const f = futureTokenParts(v,p);
+    return pairHTML(f.arHtml, f.latHtml);
+  }
+
+  return { remote:remoteHtml(), past:pastHtml(), near:nearHtml(), pres:presHtml(), fut:futHtml() };
+}
+
+/* =========================
+   SÜREN (dashtan prefix) — suffix must be blue
+========================= */
+const DASHTAN = {
+  presAr: ["دارم","داری","دارد","داریم","دارید","دارند"],
+  presLat:["dārem","dārī","dāred","dārīm","dārīd","dārend"],
+  pastAr: ["داشتم","داشتی","داشت","داشتیم","داشتید","داشتند"],
+  pastLat:["dāştem","dāştī","dāşt","dāştīm","dāştīd","dāştend"],
+  perfAr:["داشته"+ZWNJ+"ام","داشته"+ZWNJ+"ای","داشته"+ZWNJ+"است","داشته"+ZWNJ+"ایم","داشته"+ZWNJ+"اید","داشته"+ZWNJ+"اند"],
+  perfLat:["dāštė-em","dāštė-ī","dāštė-est","dāštė-īm","dāštė-īd","dāštė-end"],
+  pluAr: ["داشته"+ZWNJ+"بودم","داشته"+ZWNJ+"بودی","داشته"+ZWNJ+"بود","داشته"+ZWNJ+"بودیم","داشته"+ZWNJ+"بودید","داشته"+ZWNJ+"بودند"],
+  pluLat:["dāštė būdem","dāštė būdī","dāštė būd","dāštė būdīm","dāštė būdīd","dāštė būdend"]
+};
+
+function mkDashtanPrefixHTML(formAr, formLat, sufAr, sufLat){
+  const a = splitEndSmart(formAr, sufAr);
+  const arHtml = tok(a.stem, "aff3") + tok(a.suf, "aff2") + plain(" ");
+  const l = splitEndSmart(formLat, sufLat);
+  const latHtml = tok(l.stem, "aff3") + tok(l.suf, "aff2") + plain(" ");
+  return { arHtml, latHtml };
+}
+function prefixPairHTML(pairHtml, arPrefixHtml, latPrefixHtml){
+  const ar = pairHtml.replace('<span class="ar">', `<span class="ar">${arPrefixHtml}`);
+  return ar.replace('<span class="lat">', `<span class="lat">${latPrefixHtml}`);
+}
+function surenRow(v, i){
+  const cont = conjugateRow(v, PERSONS[i], i, true, false, "ind", false);
+
+  const pluP  = mkDashtanPrefixHTML(DASHTAN.pluAr[i],  DASHTAN.pluLat[i],  PERSONS[i].sufAr,  PERSONS[i].sufLat);
+  const pastP = mkDashtanPrefixHTML(DASHTAN.pastAr[i], DASHTAN.pastLat[i], PERSONS[i].sufAr,  PERSONS[i].sufLat);
+  const perfP = mkDashtanPrefixHTML(DASHTAN.perfAr[i], DASHTAN.perfLat[i], NEAR[i].ar,        NEAR[i].lat);
+  const presP = mkDashtanPrefixHTML(DASHTAN.presAr[i], DASHTAN.presLat[i], PERSONS[i].presAr, PERSONS[i].presLat);
+
+  return {
+    remote: prefixPairHTML(cont.remote, pluP.arHtml,  pluP.latHtml),
+    past:   prefixPairHTML(cont.past,   pastP.arHtml, pastP.latHtml),
+    near:   prefixPairHTML(cont.near,   perfP.arHtml, perfP.latHtml),
+    pres:   prefixPairHTML(cont.pres,   presP.arHtml, presP.latHtml),
+    fut:    pairHTML("", "")
+  };
+}
+
+/* =========================
+   TABLE RENDERERS
+========================= */
+function renderMainTable(v){
+  let html = `
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>${TITLE_FA.remote}<br><b>${TITLE_TR.remote}</b></th>
+          <th class="sepL">${TITLE_FA.past}<br><b>${TITLE_TR.past}</b></th>
+          <th class="sepL">${TITLE_FA.near}<br><b>${TITLE_TR.near}</b></th>
+          <th class="sepL">${TITLE_FA.pres}<br><b>${TITLE_TR.pres}</b></th>
+          <th class="sepL">${TITLE_FA.fut}<br><b>${TITLE_TR.fut}</b></th>
+          <th class="sepL">شخص<br><b>ŞAHIS</b></th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  function rowHTML(blockLabel, rowIdx, cells, isCont=false, isDur=false, small2=false){
+    const trClass = isDur ? "dur" : (isCont ? "cont" : "");
+    const smallClass = small2 ? " small2" : "";
+    const vlabelCell = rowIdx===0 ? `<td class="vlabel" rowspan="6">${escapeHtml(blockLabel)}</td>` : "";
+    return `
+      <tr class="${trClass}${smallClass}">
+        ${vlabelCell}
+        <td>${cells.remote}</td>
+        <td class="sepL">${cells.past}</td>
+        <td class="sepL">${cells.near}</td>
+        <td class="sepL">${cells.pres}</td>
+        <td class="sepL">${cells.fut}</td>
+        <td class="sepL">${pairHTML(plain(PERSONS[rowIdx].ar), plain(PERSONS[rowIdx].lat))}</td>
+      </tr>
+    `;
+  }
+
+  for(let i=0;i<PERSONS.length;i++) html += rowHTML("Geniş", i, conjugateRow(v, PERSONS[i], i, false, false, "ind", false));
+  for(let i=0;i<PERSONS.length;i++) html += rowHTML("Sürekli", i, conjugateRow(v, PERSONS[i], i, true, false, "ind", false), true, false);
+  for(let i=0;i<PERSONS.length;i++) html += rowHTML("Süren", i, surenRow(v, i), false, true, true);
+
+  html += `</tbody></table>`;
+  conjDiv.innerHTML = html;
+}
+
+function renderSubjTable(v){
+  let html = `
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>${TITLE_FA.remote}<br><b>${TITLE_TR.remote}</b></th>
+          <th class="sepL">${TITLE_FA.past}<br><b>${TITLE_TR.past}</b></th>
+          <th class="sepL">${TITLE_FA.near}<br><b>${TITLE_TR.near}</b></th>
+          <th class="sepL">${TITLE_FA.pres}<br><b>${TITLE_TR.pres}</b></th>
+          <th class="sepL">شخص<br><b>ŞAHIS</b></th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  function rowHTML(blockLabel, rowIdx, cells, isCont=false){
+    const trClass = isCont ? "cont" : "";
+    const vlabelCell = rowIdx===0 ? `<td class="vlabel" rowspan="6">${escapeHtml(blockLabel)}</td>` : "";
+    return `
+      <tr class="${trClass}">
+        ${vlabelCell}
+        <td>${cells.remote}</td>
+        <td class="sepL">${cells.past}</td>
+        <td class="sepL">${cells.near}</td>
+        <td class="sepL">${cells.pres}</td>
+        <td class="sepL">${pairHTML(plain(PERSONS[rowIdx].ar), plain(PERSONS[rowIdx].lat))}</td>
+      </tr>
+    `;
+  }
+
+  for(let i=0;i<PERSONS.length;i++){
+    const c = conjugateRow(v, PERSONS[i], i, false, false, "subj", false);
+    html += rowHTML("Geniş", i, c, false);
+  }
+  for(let i=0;i<PERSONS.length;i++){
+    // Dilek kipi: sürekli şimdiki yok -> pres boş
+    const c = conjugateRow(v, PERSONS[i], i, true, false, "subj", true);
+    html += rowHTML("Sürekli", i, c, true);
+  }
+
+  html += `</tbody></table>`;
+  subjDiv.innerHTML = html;
+}
+
+/* unwrap pairHTML */
+function unwrapPair(pair){
+  const m = (pair||"").match(/<span class="pair"><span class="ar">([\s\S]*?)<\/span><span class="lat">([\s\S]*?)<\/span><\/span>/);
+  return m ? { arHtml:m[1], latHtml:m[2] } : { arHtml:"", latHtml:"" };
+}
+function composeModalCell(mainSubjPresPair, auxPair){
+  const main = unwrapPair(mainSubjPresPair);
+  const aux  = unwrapPair(auxPair);
+  const ar = aux.arHtml ? (aux.arHtml + " " + main.arHtml) : main.arHtml;
+  const lat= aux.latHtml? (aux.latHtml+ " " + main.latHtml): main.latHtml;
+  return pairHTML(ar, lat);
+}
+
+function renderAbilityTable(v){
+  let html = `
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>${TITLE_FA.remote}<br><b>${TITLE_TR.remote}</b></th>
+          <th class="sepL">${TITLE_FA.past}<br><b>${TITLE_TR.past}</b></th>
+          <th class="sepL">${TITLE_FA.near}<br><b>${TITLE_TR.near}</b></th>
+          <th class="sepL">${TITLE_FA.pres}<br><b>${TITLE_TR.pres}</b></th>
+          <th class="sepL">${TITLE_FA.fut}<br><b>${TITLE_TR.fut}</b></th>
+          <th class="sepL">شخص<br><b>ŞAHIS</b></th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  function rowHTML(blockLabel, rowIdx, cells, isCont=false){
+    const trClass = isCont ? "cont" : "";
+    const vlabelCell = rowIdx===0 ? `<td class="vlabel" rowspan="6">${escapeHtml(blockLabel)}</td>` : "";
+    return `
+      <tr class="${trClass}">
+        ${vlabelCell}
+        <td>${cells.remote}</td>
+        <td class="sepL">${cells.past}</td>
+        <td class="sepL">${cells.near}</td>
+        <td class="sepL">${cells.pres}</td>
+        <td class="sepL">${cells.fut}</td>
+        <td class="sepL">${pairHTML(plain(PERSONS[rowIdx].ar), plain(PERSONS[rowIdx].lat))}</td>
+      </tr>
+    `;
+  }
+
+  for(let i=0;i<PERSONS.length;i++){
+    const mainSubjPres = conjugateRow(v, PERSONS[i], i, false, false, "subj", false).pres;
+    const auxVerb = v._neg ? makeNegative(AUX_CAN) : AUX_CAN;
+    const aux = conjugateRow(auxVerb, PERSONS[i], i, false, false, "ind", false);
+
+    const cells = {
+      remote: composeModalCell(mainSubjPres, aux.remote),
+      past:   composeModalCell(mainSubjPres, aux.past),
+      near:   composeModalCell(mainSubjPres, aux.near),
+      pres:   composeModalCell(mainSubjPres, aux.pres),
+      fut:    composeModalCell(mainSubjPres, aux.fut),
+    };
+    html += rowHTML("Geniş", i, cells, false);
+  }
+
+  for(let i=0;i<PERSONS.length;i++){
+    const mainSubjPres = conjugateRow(v, PERSONS[i], i, false, false, "subj", false).pres;
+    const auxVerb = v._neg ? makeNegative(AUX_CAN) : AUX_CAN;
+    const aux = conjugateRow(auxVerb, PERSONS[i], i, true, false, "ind", false);
+
+    const cells = {
+      remote: composeModalCell(mainSubjPres, aux.remote),
+      past:   composeModalCell(mainSubjPres, aux.past),
+      near:   composeModalCell(mainSubjPres, aux.near),
+      pres:   composeModalCell(mainSubjPres, aux.pres),
+      fut:    pairHTML("", ""), // sürekli gelecek yok
+    };
+    html += rowHTML("Sürekli", i, cells, true);
+  }
+
+  html += `</tbody></table>`;
+  abilityDiv.innerHTML = html;
+}
+
+function renderNecessityTable(v){
+  let html = `
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>${TITLE_FA.past}<br><b>${TITLE_TR.past}</b></th>
+          <th class="sepL">${TITLE_FA.pres}<br><b>${TITLE_TR.pres}</b></th>
+          <th class="sepL">شخص<br><b>ŞAHIS</b></th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  function rowHTML(blockLabel, rowIdx, cells, isCont=false){
+    const trClass = isCont ? "cont" : "";
+    const vlabelCell = rowIdx===0 ? `<td class="vlabel" rowspan="6">${escapeHtml(blockLabel)}</td>` : "";
+    return `
+      <tr class="${trClass}">
+        ${vlabelCell}
+        <td>${cells.past}</td>
+        <td class="sepL">${cells.pres}</td>
+        <td class="sepL">${pairHTML(plain(PERSONS[rowIdx].ar), plain(PERSONS[rowIdx].lat))}</td>
+      </tr>
+    `;
+  }
+
+  for(let i=0;i<PERSONS.length;i++){
+    const mainSubjPres = conjugateRow(v, PERSONS[i], i, false, false, "subj", false).pres;
+    const auxVerb = v._neg ? makeNegative(AUX_MUST) : AUX_MUST;
+    const aux = conjugateRow(auxVerb, PERSONS[i], i, false, false, "ind", false);
+
+    const cells = {
+      past: composeModalCell(mainSubjPres, aux.past),
+      pres: composeModalCell(mainSubjPres, aux.pres),
+    };
+    html += rowHTML("Geniş", i, cells, false);
+  }
+
+  for(let i=0;i<PERSONS.length;i++){
+    const mainSubjPres = conjugateRow(v, PERSONS[i], i, false, false, "subj", false).pres;
+    const auxVerb = v._neg ? makeNegative(AUX_MUST) : AUX_MUST;
+    const aux = conjugateRow(auxVerb, PERSONS[i], i, true, false, "ind", false);
+
+    const cells = {
+      past: composeModalCell(mainSubjPres, aux.past),
+      pres: composeModalCell(mainSubjPres, aux.pres),
+    };
+    html += rowHTML("Sürekli", i, cells, true);
+  }
+
+  html += `</tbody></table>`;
+  necessityDiv.innerHTML = html;
+}
+
+/* =========================
+   VP TABLE
+========================= */
+function renderVP(v){
+  const model = deriveForVP(v);
+  const rows = [
+    { key:"ettirgen", tr:"ETTİRGEN" },
+    { key:"etken",    tr:"ETKEN"    },
+    { key:"edilgen",  tr:"EDİLGEN"  }
+  ];
+
+  function cellInner(verbObj){
+    if(!verbObj) return `<div class="muted">—</div>`;
+    const big = pairHTML(plain(verbObj.infAr), plain(verbObj.infLat));
+    const root = pairHTML(plain(verbObj.presAr), plain(verbObj.presLat));
+    const meta = `<div class="vpMeta"><span><b>${escapeHtml(verbObj.type)}</b></span><span>·</span><span><b>${escapeHtml(verbObj.obj)}</b></span></div>`;
+    return `<div class="vpCellBox"><div style="width:100%;">${big}</div><div class="muted" style="width:100%;">${root}</div>${meta}</div>`;
+  }
+
+  function btnAttrs(voice, polarity, extra=""){
+    const active = (currentMode.voice===voice && currentMode.polarity===polarity) ? " active" : "";
+    const cls = `vpBtn${active}${extra?(" "+extra):""}`;
+    return `class="${cls}" data-voice="${voice}" data-pol="${polarity}"`;
+  }
+
+  let html = `
+    <table class="vpTable">
+      <thead>
+        <tr>
+          <th style="text-align:left;">Tür</th>
+          <th style="text-align:center;">OLUMLU</th>
+          <th style="text-align:center;" class="sepL">OLUMSUZ</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+  for(const r of rows){
+    html += `
+      <tr>
+        <td class="vpTypeCell"><div class="lat">${escapeHtml(r.tr)}</div></td>
+        <td ${btnAttrs(r.key,"pos")}>${cellInner(model[r.key].pos)}</td>
+        <td ${btnAttrs(r.key,"neg","sepL")}>${cellInner(model[r.key].neg)}</td>
+      </tr>
+    `;
+  }
+  html += `</tbody></table>`;
+  vpDiv.innerHTML = html;
+
+  vpDiv.onclick = (e)=>{
+    const cell = e.target.closest(".vpBtn");
+    if(!cell) return;
+    currentMode = { voice: cell.dataset.voice, polarity: cell.dataset.pol };
+    update();
+  };
+}
+
+function applyMode(baseVerb){
+  const model = deriveForVP(baseVerb);
+  const block = model[currentMode.voice];
+  if(!block) return baseVerb;
+  return (currentMode.polarity==="pos" ? block.pos : block.neg) || baseVerb;
+}
+
+/* =========================
+   UPDATE + INIT
+========================= */
+function update(){
+  const base = getCurrentVerb();
+  renderVP(base);
+  renderCompactInfo(base);
+
+  const applied = applyMode(base);
+  renderMainTable(applied);
+  renderSubjTable(applied);
+  renderAbilityTable(applied);
+  renderNecessityTable(applied);
+}
+
+fillSelect(verbs);
+sel.selectedIndex = 0;
+update();
+
+/* filter */
+let tmr=null;
+function applyFilter(){
+  const q = norm(qEl.value);
+  const filtered = !q ? verbs : verbs.filter(v=>{
+    const hay = norm([v.infAr,v.infLat,v.pastAr,v.pastLat,v.presAr,v.presLat,v.tr,v.type,v.adEkAr,v.obj].join(" "));
+    return hay.includes(q);
+  });
+  fillSelect(filtered.length ? filtered : verbs);
+  sel.selectedIndex=0;
+  currentMode = { voice:"etken", polarity:"pos" };
+  update();
+}
+qEl.addEventListener("input", ()=>{
+  clearTimeout(tmr);
+  tmr=setTimeout(applyFilter, 90);
+});
+sel.addEventListener("change", ()=>{
+  currentMode = { voice:"etken", polarity:"pos" };
+  update();
+});
+
+/* =========================
+   TTS (Web Speech API) — Screen reader / TTS
+========================= */
+const tts = { utter:null, lastText:"", lastLang:"tr-TR", speakingEl:null };
+
+function hasArabicScript(text){
+  return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(text || "");
+}
+function pickLang(text){
+  return hasArabicScript(text) ? "fa-IR" : "tr-TR";
+}
+function cleanTextForSpeech(t){
+  return (t || "")
+    .replace(/\s+/g, " ")
+    .replace(/\u200c/g, "")     // ZWNJ çıkar
+    .trim();
+}
+function setVoiceLabel(lang){
+  const el = document.getElementById("ttsVoiceLabel");
+  if(el) el.textContent = lang || "otomatik";
+}
+function stopTTS(){
+  try { speechSynthesis.cancel(); } catch(e){}
+  tts.utter = null;
+  tts.lastText = "";
+  if(tts.speakingEl){
+    tts.speakingEl.classList.remove("ttsSpeaking");
+    tts.speakingEl = null;
+  }
+}
+function speakText(text, lang, highlightEl=null){
+  const t = cleanTextForSpeech(text);
+  if(!t) return;
+
+  stopTTS();
+
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = lang || pickLang(t);
+  tts.utter = u;
+  tts.lastText = t;
+  tts.lastLang = u.lang;
+  setVoiceLabel(u.lang);
+
+  if(highlightEl){
+    tts.speakingEl = highlightEl;
+    highlightEl.classList.add("ttsSpeaking");
+  }
+
+  u.onend = () => {
+    if(tts.speakingEl){
+      tts.speakingEl.classList.remove("ttsSpeaking");
+      tts.speakingEl = null;
+    }
+  };
+  u.onerror = () => {
+    if(tts.speakingEl){
+      tts.speakingEl.classList.remove("ttsSpeaking");
+      tts.speakingEl = null;
+    }
+  };
+
+  speechSynthesis.speak(u);
+}
+function readSelection(){
+  const selText = window.getSelection ? window.getSelection().toString() : "";
+  const t = cleanTextForSpeech(selText);
+  if(!t){
+    alert("Önce okunacak metni seçin.");
+    return;
+  }
+  speakText(t, pickLang(t), null);
+}
+
+document.getElementById("ttsReadSel")?.addEventListener("click", readSelection);
+document.getElementById("ttsPause")?.addEventListener("click", ()=>{
+  try { if(speechSynthesis.speaking) speechSynthesis.pause(); } catch(e){}
+});
+document.getElementById("ttsResume")?.addEventListener("click", ()=>{
+  try { if(speechSynthesis.paused) speechSynthesis.resume(); } catch(e){}
+});
+document.getElementById("ttsStop")?.addEventListener("click", stopTTS);
+
+function bindClickToRead(container){
+  if(!container) return;
+  container.addEventListener("click", (e)=>{
+    const td = e.target.closest("td");
+    if(!td) return;
+    if(td.classList.contains("vlabel")) return;
+
+    const t = cleanTextForSpeech(td.innerText);
+    if(!t) return;
+
+    speakText(t, pickLang(t), td);
+  });
+}
+bindClickToRead(conjDiv);
+bindClickToRead(subjDiv);
+bindClickToRead(abilityDiv);
+bindClickToRead(necessityDiv);
+bindClickToRead(vpDiv);
+</script>
+</body>
+</html>
